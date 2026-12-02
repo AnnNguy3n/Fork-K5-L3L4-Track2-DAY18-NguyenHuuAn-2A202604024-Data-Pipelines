@@ -29,7 +29,11 @@ Lệnh kiểm tra `python lab/tools/test_lab.py lab/tests/autograder -k m1 -v` c
 
 ### M2 — Transactional Outbox
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Ghi thành công có cả hai bảng; khi lỗi cả hai bảng rỗng; routing đúng topic, key và headers.
+Với vận đơn `LX-OBX-01`, sau khi commit, bảng `cod_shipments` có một dòng và bảng `outbox_events` có một sự kiện mang `aggregateid="LX-OBX-01"`. Ở ca thứ hai, `fail_after_order=True` gây lỗi ngay sau khi ghi vận đơn `LX-OBX-FAIL`. Cả hai bảng đều rỗng sau lỗi. Hai lần ghi nằm trong cùng một transaction nên SQLite hủy cả dòng vận đơn vừa thêm. Nhờ vậy hệ thống tránh được trường hợp đã lưu vận đơn nhưng thiếu sự kiện tương ứng.
+
+Vận đơn `LX-KEY-99` có ba sự kiện theo thứ tự `CREATED → IN_TRANSIT → COD_COLLECTED`. Dù topic `logix.outbox.event.Shipment` có sáu partition, cả ba sự kiện đều vào cùng một partition vì dùng chung mã vận đơn làm key. Mỗi sự kiện vẫn có mã riêng. Trong hàm định tuyến, trường `id` của bản ghi outbox được đưa vào header `event_id`, còn trường `type` được đưa vào header `event_type`.
+
+Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m2 -v` cho kết quả `3 passed, 7 deselected`. Lượt kiểm tra dùng bản làm việc dựa trên commit CP1 `339ab64`, trước khi commit các thay đổi M2. [Mã nguồn](../../lab/src/template.py) · [Log kiểm thử M2](../../lab/results/pytest-m2.txt)
 
 ### M3 — Crash-and-Replay Proof
 
