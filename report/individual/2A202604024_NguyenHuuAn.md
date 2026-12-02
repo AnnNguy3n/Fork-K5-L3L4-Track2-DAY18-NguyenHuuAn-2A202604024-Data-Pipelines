@@ -4,12 +4,12 @@
 
 ## 1. Thông tin
 
-- Họ và tên:
-- MSSV:
-- Lớp:
-- Repo bài nộp:
+- Họ và tên: Nguyễn Hữu An
+- MSSV: 2A202604024
+- Lớp: L3-Track2
+- Repo bài nộp: https://github.com/AnnNguy3n/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines.git
 - Commit được nộp:
-- Python, hệ điều hành và phiên bản dependency thực tế:
+- Python, hệ điều hành và phiên bản dependency thực tế: python 3.12.16, pytest 8.4.2, macos 15.8.3
 
 ## 2. Tóm tắt cách làm
 
@@ -21,7 +21,11 @@ Dẫn đến code `../../lab/src/template.py` và log đã tạo trong `../../la
 
 ### M1 — Delete Visibility
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Batch không thấy LX-DEL-001 và DELIVERY_FAILED; CDC có delete, tombstone và đủ trạng thái trung gian.
+Với bộ seed 10 vận đơn, kết quả batch cuối kỳ còn 9 dòng. Trong đó, `LX-HOP-001` có trạng thái `COD_COLLECTED`. Khi đối chiếu với lịch sử CDC của cùng vận đơn, em thấy đủ bốn trạng thái theo thứ tự `CREATED → IN_TRANSIT → DELIVERY_FAILED → COD_COLLECTED`. Lần giao thất bại xảy ra giữa hai lần cập nhật, nên đến lúc batch đọc bảng, dòng này đã mang trạng thái thu COD thành công.
+
+Vận đơn `LX-DEL-001` cũng biến mất khỏi batch. Trong CDC, sự kiện tại LSN 14 có `op="d"`, trường `before` còn giữ mã vận đơn và số tiền COD 1.500.000 đồng, còn `after` bằng `None`. Ngay sau đó là một tombstone cùng khóa với `value=None`. Nhờ trường `before`, em xác định được dòng nào đã bị xóa và dữ liệu của nó trước khi xóa.
+
+Lệnh kiểm tra `python lab/tools/test_lab.py lab/tests/autograder -k m1 -v` cho kết quả `2 passed, 8 deselected`. Lượt kiểm tra dùng bản làm việc trước khi commit CP1. [Mã nguồn](../../lab/src/template.py) · [Log kiểm thử M1](../../lab/results/pytest-m1.txt)
 
 ### M2 — Transactional Outbox
 
