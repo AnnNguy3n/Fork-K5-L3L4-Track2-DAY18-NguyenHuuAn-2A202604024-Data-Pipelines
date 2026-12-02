@@ -62,7 +62,11 @@ Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m4 -v` ch
 
 ### M5 — Schema Evolution BACKWARD
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: v1 và v2 được chấp nhận; v3 và v4 bị từ chối với lý do và tên trường cụ thể.
+Em thử lần lượt bốn schema trên cùng subject `logix.public.cod_shipments-value`. Registry ghi nhận v1 là phiên bản đầu tiên. Sang v2, trường mới `cod_fee_vnd` có giá trị mặc định là 0 đồng. Một vận đơn ghi theo v1 chưa có trường phí này, nhưng consumer dùng v2 vẫn có thể đọc vận đơn và lấy 0 làm phí mặc định. Vì vậy registry chấp nhận v2.
+
+Ở v3, trường mới `customs_clearance_code` là bắt buộc. Bản ghi cũ thiếu mã này và schema cũng không cung cấp giá trị mặc định nên registry từ chối v3. Khi em thử v4, hàm vẫn so với v2, phiên bản gần nhất đã được chấp nhận. Lần này lỗi nằm ở `cod_amount_vnd`: dữ liệu cũ lưu số tiền dưới dạng `int`, còn v4 yêu cầu `string`. Số phiên bản trong registry sau bốn lượt lần lượt là 1, 2, 2 và 2.
+
+Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m5 -v` cho kết quả `2 passed, 8 deselected` trên bản làm việc dựa trên commit CP4 `2c623b2`. [Mã nguồn](../../lab/src/template.py) · [Log kiểm thử M5 và kết quả của bốn schema](../../lab/results/pytest-m5.txt)
 
 ### Tham khảo Docker/dbt (tùy chọn, không cộng điểm)
 

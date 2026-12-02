@@ -1,0 +1,15 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/annnguy3n/Desktop/VinUni-AI20K/Track2/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/annnguy3n/Desktop/VinUni-AI20K/Track2/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines
+configfile: lab/config/pytest.ini
+collecting ... collected 10 items / 8 deselected / 2 selected
+
+lab/tests/autograder/test_lab.py::test_m5_schema_backward_accepts_additive_column_with_default PASSED [ 50%]
+lab/tests/autograder/test_lab.py::test_m5_schema_backward_rejects_required_column_without_default_and_type_change PASSED [100%]
+
+======================= 2 passed, 8 deselected in 0.01s ========================
+{"candidate": "v1_baseline", "compatible": true, "registered_version": 1, "breaking_fields": [], "reasons": [], "versions_in_registry": 1}
+{"candidate": "v2_additive_with_default", "compatible": true, "registered_version": 2, "breaking_fields": [], "reasons": [], "versions_in_registry": 2}
+{"candidate": "v3_breaking_required_no_default", "compatible": false, "registered_version": null, "breaking_fields": ["customs_clearance_code"], "reasons": ["New required field customs_clearance_code has no default"], "versions_in_registry": 2}
+{"candidate": "v4_breaking_type_change", "compatible": false, "registered_version": null, "breaking_fields": ["cod_amount_vnd"], "reasons": ["cod_amount_vnd changed type from int to string"], "versions_in_registry": 2}

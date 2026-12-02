@@ -315,7 +315,7 @@ def check_schema_evolution_backward(
     subject: str,
     candidate_schema: Dict[str, Any],
 ) -> Dict[str, Any]:
-    """TODO 7: Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
+    """Validate `candidate_schema` against the latest registered schema under BACKWARD compatibility.
 
     BACKWARD rules (new consumer reading old producer data):
         - If no previous schema exists for `subject`: compatible=True, register and return.
@@ -330,13 +330,29 @@ def check_schema_evolution_backward(
         - breaking_fields: List[str]
         - reasons: List[str]
     """
-    # TODO 7: Implement BACKWARD compatibility check.
-    _ = (registry, subject, candidate_schema)
+    previous = registry.get_latest_schema(subject)
+    breaking_fields = []
+    reasons = []
+    if previous is not None:
+        previous_fields = {field["name"]: field for field in previous["fields"]}
+        for field in candidate_schema["fields"]:
+            name = field["name"]
+            old_field = previous_fields.get(name)
+            if old_field is None:
+                if field.get("required", False) and "default" not in field:
+                    breaking_fields.append(name)
+                    reasons.append(f"New required field {name} has no default")
+            elif old_field["type"] != field["type"]:
+                breaking_fields.append(name)
+                reasons.append(f"{name} changed type from {old_field['type']} to {field['type']}")
+
+    compatible = not breaking_fields
+    version = registry.register_raw(subject, candidate_schema) if compatible else None
     return {
-        "compatible": False,
-        "registered_version": None,
-        "breaking_fields": [],
-        "reasons": ["Not implemented yet"],
+        "compatible": compatible,
+        "registered_version": version,
+        "breaking_fields": breaking_fields,
+        "reasons": reasons,
     }
 
 
