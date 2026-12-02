@@ -54,7 +54,11 @@ Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m3 -v` ch
 
 ### M4 — Replication Slot Hygiene
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Lag vượt 32.768 byte; heartbeat đưa lag về 0; drop slot và reclaim đưa retained WAL về 0.
+Khi connector tạm dừng, slot `logix_cod_slot` vẫn giữ vị trí đã xác nhận ở LSN 0. Trong lúc đó, 12 lần ghi vào bảng `audit_noise` vẫn sinh WAL dù bảng này nằm ngoài publication. Sau 12 lần ghi, em thấy lag của slot đạt 50.918 byte, vượt ngưỡng 32.768 byte nên cảnh báo bật.
+
+Sau khi connector chạy lại và gửi heartbeat, lag của slot về 0 byte vì slot đã xác nhận đến bản ghi WAL mới nhất. Ở bước cuối, sau khi xóa slot và gọi `reclaim_wal()`, tổng dung lượng WAL còn giữ cũng về 0 byte. Hai phép đo có ý nghĩa khác nhau. Phép đo sau heartbeat cho biết connector đã bắt kịp nguồn, còn phép đo sau thu hồi cho biết bảng WAL của mô phỏng đã trống.
+
+Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m4 -v` cho kết quả `1 passed, 9 deselected`. Các số đo trên lấy từ `run_slot_hygiene_drill()` với tham số mặc định trên bản làm việc dựa trên commit CP3 `703ed02`. [Mã nguồn](../../lab/src/template.py) · [Log kiểm thử và số đo M4](../../lab/results/pytest-m4.txt)
 
 ### M5 — Schema Evolution BACKWARD
 
