@@ -1,23 +1,23 @@
 # Báo cáo cá nhân — Lab 18
 
-Đổi tên thành MSSV_HoTen.md. Thay hướng dẫn bằng phần trình bày của bạn; không dùng AI viết thay báo cáo hoặc tạo kết quả.
-
 ## 1. Thông tin
 
 - Họ và tên: Nguyễn Hữu An
 - MSSV: 2A202604024
 - Lớp: L3-Track2
 - Repo bài nộp: https://github.com/AnnNguy3n/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines.git
-- Commit được nộp:
-- Python, hệ điều hành và phiên bản dependency thực tế: python 3.12.16, pytest 8.4.2, macos 15.8.3
+- Commit mã nguồn đã kiểm thử: `5be9ff5` (hoàn thành CP5).
+- Python, hệ điều hành và phiên bản dependency thực tế: Python 3.12.16, pytest 8.4.2, macOS 15.8.3
 
 ## 2. Tóm tắt cách làm
 
-Mô tả luồng CDC → outbox → sink, bốn lượt đối chứng crash/replay và các checkpoint đã hoàn thành của Lab 18. Nêu giới hạn mô phỏng SQLite/Kafka/WAL cục bộ.
+Em bắt đầu bằng cách theo dõi một vận đơn qua nhiều lần đổi trạng thái rồi đối chiếu lịch sử CDC với bảng cuối kỳ. Ở phần outbox, em ghi vận đơn và sự kiện trong cùng một transaction, sau đó dùng mã vận đơn làm khóa khi gửi sự kiện lên topic.
+
+Để kiểm tra số tiền COD sau khi consumer dừng giữa chừng, em dùng cùng một tệp sự kiện cho bốn lượt chạy ở M3. Hai lượt merge cho biết trạng thái cuối có khôi phục đúng hay không. Hai lượt append giúp em tính được bao nhiêu tiền bị cộng thêm riêng do đọc lại sự kiện. M4 và M5 lần lượt kiểm tra lượng WAL bị giữ khi connector dừng và khả năng đọc dữ liệu cũ khi schema thay đổi. Em thực hiện các phép thử bằng engine SQLite và broker cục bộ của lab. Các số đo WAL trong báo cáo là số đo của mô phỏng.
 
 ## 3. Kết quả và bằng chứng
 
-Dẫn đến code `../../lab/src/template.py` và log đã tạo trong `../../lab/results`. Không thay hướng dẫn bằng số mẫu của đề nếu chưa chạy ra kết quả đó.
+Bộ kiểm thử M1–M5 đạt 10/10 test. Lượt kiểm tra các trường hợp biên và file khóa đạt 18/18 test. [Log core](../../lab/results/pytest-core.txt) · [Log edge và FROZEN](../../lab/results/pytest-edge.txt)
 
 ### M1 — Delete Visibility
 
@@ -70,20 +70,24 @@ Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m5 -v` ch
 
 ### Tham khảo Docker/dbt (tùy chọn, không cộng điểm)
 
-Nếu đọc phần tham khảo, giải thích publication, replication slot, Outbox Event Router và dbt đối chiếu với engine của Lab 18. Không cần nộp log pytest stretch; nếu bỏ qua, ghi rõ.
+Phạm vi thực hành của báo cáo là M1–M5 trên engine cục bộ. Em chưa có kết quả thực nghiệm trên Docker/dbt để đối chiếu.
 
 ## 4. Quyết định kỹ thuật
 
-Chọn một quyết định ảnh hưởng kết quả, giải thích đầu vào/đầu ra và đánh đổi. Phân biệt khái niệm production với phần engine mô phỏng.
+Em chọn ghi xong cả batch rồi mới commit offset kế tiếp của từng partition. Nếu đánh dấu một thông điệp là đã đọc trước khi ghi sink, consumer có thể dừng đúng giữa hai thao tác và bỏ sót vận đơn khi chạy lại. Với thứ tự em dùng, phần đã ghi có thể được đọc lần nữa. Vì bảng đối soát cần số tiền hiện tại của từng vận đơn, em chọn merge theo mã vận đơn và dùng LSN để nhận biết bản cập nhật cũ. Đổi lại, bảng này chỉ giữ trạng thái cuối. Muốn xem các lần giao thất bại trước đó, em phải tra lịch sử CDC.
 
 ## 5. Khó khăn và cách xử lý
 
-Ghi lỗi thực tế, cách tái hiện, sửa đổi và kiểm tra lại.
+Điểm khó ở M3 là xác định vì sao bảng append sau crash có tới 16 dòng trong khi bảng golden chỉ có 5. Nếu lấy 16 trừ 5, em sẽ tính cả các lần cập nhật vốn đã sinh thêm dòng trong append. Em tách phép so sánh thành hai bước. Trước hết, cùng chạy liền mạch, append có 12 dòng còn merge có 5. Sau đó, giữ nguyên append và cho consumer dừng ở thông điệp thứ tư, số dòng tăng từ 12 lên 16. Khi cộng lại tiền của đúng bốn thông điệp đầu, em thu được 3.050.000 đồng, khớp với phần tăng từ 7.850.000 lên 10.900.000 đồng. [Số liệu bốn lượt chạy](../../lab/results/pytest-m3.txt)
 
 ## 6. Tự đánh giá và sử dụng AI
 
-Đối chiếu từng CP với docs/RUBRIC.md, nêu phần chưa đạt. Ghi công cụ AI, mục đích sử dụng và việc bạn đã tự kiểm chứng.
+Đối chiếu với rubric, em đã quan sát được lịch sử cập nhật và xóa ở M1, kiểm tra cả commit lẫn rollback ở M2, và tách được ảnh hưởng của replay ở M3. Ở M4, em phân biệt được lag của slot với lượng WAL còn giữ sau khi thu hồi. Ở M5, em xác định được trường gây lỗi trong từng schema bị từ chối. Giới hạn của bài là các kết quả này mới được kiểm tra trên dữ liệu và engine của lab. [Tiêu chí chấm](../../docs/RUBRIC.md)
+
+Em dùng Codex để rà soát repo, kiểm tra những mục còn thiếu và hỗ trợ biên tập báo cáo từ phần ghi chép M1–M5. Khi kiểm tra kết quả M3, em đối chiếu số dòng, tổng COD và checksum của cả bốn lượt với log. Các mục trên có liên kết tới kết quả pytest tương ứng.
 
 ## 7. Tài liệu tham khảo
 
-Liệt kê nguồn và phần tham khảo, hoặc ghi không dùng nguồn ngoài.
+- Quy trình và tiêu chí kiểm tra từng milestone. [Hướng dẫn thực hành](../../docs/student_guide.md) · [Checkpoints](../../docs/CHECKPOINTS.md)
+- Cách mô phỏng WAL, partition, offset và hai kiểu sink. [Engine của Lab 18](../../lab/src/pipeline_engine.py)
+- Dữ liệu dùng để đối chiếu số tiền COD và các thay đổi schema. [Sự kiện COD](../../lab/raw-data/logix_cod_events.jsonl) · [Các phiên bản schema](../../lab/raw-data/schema_versions.json)
