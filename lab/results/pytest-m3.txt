@@ -1,0 +1,28 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-8.4.2, pluggy-1.7.0 -- /Users/annnguy3n/Desktop/VinUni-AI20K/Track2/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/annnguy3n/Desktop/VinUni-AI20K/Track2/Fork-K5-L3L4-Track2-DAY18-NguyenHuuAn-2A202604024-Data-Pipelines
+configfile: lab/config/pytest.ini
+collecting ... collected 10 items / 8 deselected / 2 selected
+
+lab/tests/autograder/test_lab.py::test_m3_crash_and_replay_merge_sink_matches_golden_checksum PASSED [ 50%]
+lab/tests/autograder/test_lab.py::test_m3_crash_and_replay_detects_append_sink_corruption PASSED [100%]
+
+======================= 2 passed, 8 deselected in 0.01s ========================
+{
+  "merge_matches_golden": true,
+  "append_corrupted": true,
+  "replay_extra_rows": 4,
+  "golden_count": 5,
+  "golden_total_cod_vnd": 2650000,
+  "golden_sha256": "f5f296713454475e004e49ab7498628792136ceb80a7d33386b326610398fa56",
+  "merge_count": 5,
+  "merge_total_cod_vnd": 2650000,
+  "merge_sha256": "f5f296713454475e004e49ab7498628792136ceb80a7d33386b326610398fa56",
+  "append_baseline_count": 12,
+  "append_baseline_total_cod_vnd": 7850000,
+  "append_baseline_sha256": "36500a95a427a657bf933683aac3d732066c0058c726718eccfc95d3eb9b17a9",
+  "append_count": 16,
+  "append_total_cod_vnd": 10900000,
+  "append_sha256": "dee53df504e0ee3aac0a9cf1693b59cbd8e6546148a0b3c4fa2dfb324e94b65b"
+}

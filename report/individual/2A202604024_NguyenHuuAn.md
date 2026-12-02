@@ -37,7 +37,20 @@ Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m2 -v` ch
 
 ### M3 — Crash-and-Replay Proof
 
-Ghi hành vi quan sát được, lệnh kiểm tra, commit và đường dẫn log. Giải thích bằng kết quả của bạn: Merge sau replay khớp golden: 5 dòng, 2.650.000 đồng và cùng SHA-256. Append từ 12 lên 16 dòng khi replay 4 thông điệp.
+Ở hai lượt có crash, consumer dừng ngay sau khi sink ghi xong thông điệp thứ tư. Lúc đó consumer chưa commit offset của batch. Khi chạy lại, consumer đọc lại cả bốn thông điệp đầu, trong khi dữ liệu của lần ghi trước vẫn còn trong sink.
+
+| Lượt chạy | Số dòng | Tổng COD (đồng) | SHA-256 (8 ký tự đầu) |
+|---|---:|---:|---|
+| Merge, chạy liền mạch (golden) | 5 | 2.650.000 | `f5f29671` |
+| Merge, crash rồi replay | 5 | 2.650.000 | `f5f29671` |
+| Append, chạy liền mạch | 12 | 7.850.000 | `36500a95` |
+| Append, crash rồi replay | 16 | 10.900.000 | `dee53df5` |
+
+Hai lượt merge trùng nhau cả số dòng, tổng COD và toàn bộ SHA-256. Với `LX-2001`, cả sự kiện tạo vận đơn ở LSN 101 và lần cập nhật ở LSN 104 đều ghi vào cùng một dòng. Khi consumer đọc lại LSN 101, sink đã có phiên bản mới hơn nên giữ nguyên dòng đó. Vì vậy, việc đọc lại sự kiện cũ vẫn cho cùng trạng thái cuối như lượt golden.
+
+Với append, em dùng lượt chạy liền mạch làm mốc để tính riêng phần tăng do replay. Ngay ở lượt này đã có 12 dòng vì mỗi lần tạo hoặc cập nhật đều thêm một dòng, còn sự kiện xóa không gỡ các dòng đã ghi. Khi replay, bốn thông điệp đầu được ghi thêm một lần với số tiền lần lượt là 500.000, 850.000, 1.200.000 và 500.000 đồng. Bốn khoản này cộng lại bằng 3.050.000 đồng, đúng bằng chênh lệch giữa hai lượt append.
+
+Lệnh `.venv/bin/python lab/tools/test_lab.py lab/tests/autograder -k m3 -v` cho kết quả `2 passed, 8 deselected`. Số liệu trong bảng lấy từ `run_crash_and_replay_proof(crash_after_n=4)` trên bản làm việc dựa trên commit CP2 `92774a4`. [Mã nguồn](../../lab/src/template.py) · [Log kiểm thử M3 và SHA-256 đầy đủ của bốn lượt](../../lab/results/pytest-m3.txt)
 
 ### M4 — Replication Slot Hygiene
 
